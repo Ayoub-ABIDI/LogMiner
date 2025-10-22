@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  database:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: f56724
+      POSTGRES_DB: log_miner
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  ai-service:
+    build: ./log-analyzer-ai
+    container_name: ai_service
+    env_file:
+      - ./log-analyzer-ai/.env
+    ports:
+      - "8000:8000"
+
+  backend-service:
+    build: ./log-analyzer-backend
+    container_name: backend_service
+    env_file:
+      - ./log-analyzer-backend/.env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - database
+      - ai-service
+
+  frontend-service:
+    build: ./log-analyzer-frontend
+    container_name: frontend_service
+    env_file:
+      - ./log-analyzer-frontend/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-service
+
+volumes:
+  pgdata:
